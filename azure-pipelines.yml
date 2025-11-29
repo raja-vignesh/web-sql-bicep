@@ -41,7 +41,13 @@ stages:
             projects: '**/*.csproj'
             feedsToUse: 'select'
 
-        
+        - task: SonarCloudPrepare@3
+          inputs:
+            SonarQube: 'sonar'
+            organization: 'rajaaz104learner04'
+            scannerMode: 'dotnet'
+            projectKey: 'rajaaz104learner04_sqlapp-revision'
+            projectName: 'sqlapp-revision'
         - task: DotNetCoreCLI@2
           displayName: build
           inputs:
@@ -49,6 +55,9 @@ stages:
             projects: '**/*.csproj'
             configuration: $(buildConfiguration)
 
+        - task: SonarCloudAnalyze@3
+          inputs:
+            jdkversion: 'JAVA_HOME_17_X64'
         - task: DotNetCoreCLI@2
           displayName: publish
           inputs:
