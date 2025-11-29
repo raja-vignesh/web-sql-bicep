@@ -69,5 +69,4 @@ stages:
             azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
             scriptType: 'bash'
             scriptLocation: 'inlineScript'
-            inlineScript: |
-              'az group create --name $(rg) --location $(location)'
+            inlineScript: 'az group create --name $(rg) --location $(location)'
