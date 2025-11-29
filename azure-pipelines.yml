@@ -21,6 +21,14 @@ stages:
       - job: buildjob
         displayName: 'build job'
         steps:
+
+        - task: Cache@2
+          inputs:
+            key: 'nuget | "$(Agent.OS)" | **/packages.lock.json'
+            path: '~/.nuget/packages'
+            restoreKeys: |
+              nuget | "$(Agent.OS)"
+
         - task: DotNetCoreCLI@2
           displayName: 'restore'
           inputs:
