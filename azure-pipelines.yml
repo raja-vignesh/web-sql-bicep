@@ -90,11 +90,11 @@ stages:
               Write-Host $output
 
               # Export Bicep outputs as pipeline variables
-              Write-Host "##vso[task.setvariable variable=webAppUrl]$($output.webAppUrl.value)"
-              Write-Host "##vso[task.setvariable variable=webAppName]$($output.webAppName.value)"
-              Write-Host "##vso[task.setvariable variable=sqlConnectionString;issecret=true]$($output.sqlConnectionString.value)"
-              Write-Host "##vso[task.setvariable variable=sqlServerFqdn]$($output.sqlServerFqdn.value)"
-              Write-Host "##vso[task.setvariable variable=sqlDatabaseName]$($output.sqlDatabaseName.value)"
+              Write-Host "##vso[task.setvariable variable=webAppUrl;isOutput=true]$($output.webAppUrl.value)"
+              Write-Host "##vso[task.setvariable variable=webAppName;isOutput=true]$($output.webAppName.value)"
+              Write-Host "##vso[task.setvariable variable=sqlConnectionString;issecret=true;isOutput=true]$($output.sqlConnectionString.value)"
+              Write-Host "##vso[task.setvariable variable=sqlServerFqdn;isOutput=true]$($output.sqlServerFqdn.value)"
+              Write-Host "##vso[task.setvariable variable=sqlDatabaseName;isOutput=true]$($output.sqlDatabaseName.value)"
 
   - stage: deploy
     dependsOn: build
