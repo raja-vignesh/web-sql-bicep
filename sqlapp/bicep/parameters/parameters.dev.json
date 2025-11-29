@@ -1,0 +1,31 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "location": {
+            "value": "francecentral"
+        },
+        "webApp": {
+            "value": {
+                "appServicePlanName": "Friday2811-ASP",
+                "webAppName": "Friday2811-WebApp"
+            }
+        },
+        "sql": {
+            "value": {
+                "sqlServerName": "friday2811-sqlserver",
+                "sqlDbName": "friday2811-sqldb",
+                "administratorLogin": "fridayadmin",
+                "administratorLoginPassword": "Password1234"
+            }
+        },
+        "dbpassword": {
+            "reference": {
+                "keyVault": {
+                    "id": "/subscriptions/899369af-36bc-41f3-a689-fff1bfccb1c0/resourceGroups/key/providers/Microsoft.KeyVault/vaults/key2343432"
+                },
+                "secretName": "dbpassword"
+            }
+        }
+    }
+}
