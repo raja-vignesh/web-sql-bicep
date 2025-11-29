@@ -10,9 +10,13 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
-  solution: '**/*.sln'
-  buildPlatform: 'Any CPU'
-  buildConfiguration: 'Release'
+  - name: solution
+    value: '**/*.sln'
+  - name: buildPlatform
+    value:  'Any CPU'
+  - name: buildConfiguration
+    value:  'Release'
+  - group: sqlrevisionGroup
 
 stages:
   - stage: build
@@ -59,4 +63,10 @@ stages:
             PathtoPublish: '$(Build.ArtifactStagingDirectory)'
             ArtifactName: 'webapp'
 
-        
+        - task: AzureCLI@2
+          inputs:
+            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+            scriptType: 'batch'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              'az group create --name $(rg) --location $(location)'
