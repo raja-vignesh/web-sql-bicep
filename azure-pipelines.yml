@@ -1,0 +1,97 @@
+# ASP.NET Core (.NET Framework)
+# Build and test ASP.NET Core projects targeting the full .NET Framework.
+# Add steps that publish symbols, save build artifacts, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/dotnet-core
+
+trigger:
+- master
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  - name: solution
+    value: '**/*.sln'
+  - name: buildPlatform
+    value:  'Any CPU'
+  - name: buildConfiguration
+    value:  'Release'
+  - group: sqlrevisionGroup
+
+stages:
+  - stage: build
+    displayName: 'build stage'
+    jobs:
+      - job: buildjob
+        displayName: 'build job'
+        steps:
+
+        - task: Cache@2
+          inputs:
+            key: 'nuget | "$(Agent.OS)" | $(Build.SourcesDirectory)/**/*.csproj'
+            path: '$(UserProfile)\.nuget\packages'
+            restoreKeys: |
+              nuget | "$(Agent.OS)"
+
+        - task: DotNetCoreCLI@2
+          displayName: 'restore'
+          inputs:
+            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+            command: 'restore'
+            projects: '**/*.csproj'
+            feedsToUse: 'select'
+
+        - task: DotNetCoreCLI@2
+          displayName: build
+          inputs:
+            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+            command: 'build'
+            projects: '**/*.csproj'
+            configuration: $(buildConfiguration)
+
+        - task: DotNetCoreCLI@2
+          displayName: publish
+          inputs:
+            command: 'publish'
+            publishWebProjects: true
+            configuration: $(buildConfiguration)
+            arguments: '--output $(build.ArtifactStagingDirectory)'
+        
+        - task: PublishBuildArtifacts@1
+          displayName: 'publish artifacts'
+          inputs:
+            PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+            ArtifactName: 'webapp'
+
+        - task: AzureCLI@2
+          displayName: 'create rg'
+          inputs:
+            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: 'az group create --name $(rg) --location $(location)'
+
+        - task: AzureCLI@2
+          displayName: 'deployInfra'
+          inputs:
+            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+            scriptType: pscore
+            scriptLocation: inlineScript
+            inlineScript: |
+              # Run Bicep deployment and capture outputs to JSON
+              $output = az deployment group create `
+                --resource-group $(rg) `
+                --template-file $(Build.SourcesDirectory)/sqlapp/bicep/main.bicep `
+                --parameters $(Build.SourcesDirectory)/sqlapp/bicep/parameters/parameters.dev.json `
+                --query properties.outputs `
+                | ConvertFrom-Json
+
+              Write-Host "Deployment outputs:"
+              Write-Host $output
+
+              # Export Bicep outputs as pipeline variables
+              Write-Host "##vso[task.setvariable variable=webAppUrl]$($output.webAppUrl.value)"
+              Write-Host "##vso[task.setvariable variable=webAppName]$($output.webAppName.value)"
+              Write-Host "##vso[task.setvariable variable=sqlConnectionString;issecret=true]$($output.sqlConnectionString.value)"
+              Write-Host "##vso[task.setvariable variable=sqlServerFqdn]$($output.sqlServerFqdn.value)"
+              Write-Host "##vso[task.setvariable variable=sqlDatabaseName]$($output.sqlDatabaseName.value)"
