@@ -95,3 +95,22 @@ stages:
               Write-Host "##vso[task.setvariable variable=sqlConnectionString;issecret=true]$($output.sqlConnectionString.value)"
               Write-Host "##vso[task.setvariable variable=sqlServerFqdn]$($output.sqlServerFqdn.value)"
               Write-Host "##vso[task.setvariable variable=sqlDatabaseName]$($output.sqlDatabaseName.value)"
+
+  - stage: deploy
+    dependsOn: build
+    displayName: 'deploy to webapp'
+    jobs:
+       - deployment: deployment
+         displayName: 'deployment job'
+         environment: 'staging'
+         strategy:
+          runOnce:
+            deploy:
+               steps:
+                 - task: AzureRmWebAppDeployment@5
+                   inputs:
+                      ConnectionType: 'AzureRM'
+                      azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+                      appType: 'webApp'
+                      WebAppName: '$(webAppName)'
+                      package: '$(System.DefaultWorkingDirectory)/**/*.zip'
