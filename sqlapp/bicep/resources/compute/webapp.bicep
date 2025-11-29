@@ -4,6 +4,8 @@ param appServicePlanName string
 @maxLength(60)
 param webAppName string
 
+param connectionString string
+
 var unqiueAppServicePlanName = toLower('${appServicePlanName}-${uniqueString(resourceGroup().id)}')
 var uniqueWebAppName = toLower('${webAppName}-${uniqueString(resourceGroup().id)}')
 
@@ -22,6 +24,14 @@ resource webApplication 'Microsoft.Web/sites@2025-03-01' = {
   location: location
   properties: {
     serverFarmId: appServicePlan.id
+    siteConfig: {
+      appSettings: [
+        {
+          name: 'SQLConnection'
+          value: connectionString
+        }
+      ]
+    }
   }
 }
 

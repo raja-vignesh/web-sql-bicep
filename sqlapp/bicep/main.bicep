@@ -4,15 +4,6 @@ param sql object
 @secure()
 param dbpassword string
 
-module WebApp 'resources/compute/webapp.bicep' = {
-  name: 'deployWebApp'
-  params: {
-    location: location
-    appServicePlanName: webApp.appServicePlanName
-    webAppName: webApp.webAppName
-  }
-}
-
 module SqlDb 'resources/db/sql.bicep' = {
   name: 'deploySqlDb'
   params: {
@@ -22,6 +13,19 @@ module SqlDb 'resources/db/sql.bicep' = {
     adminUsername: sql.administratorLogin
     adminPassword: dbpassword
   }
+}
+
+module WebApp 'resources/compute/webapp.bicep' = {
+  name: 'deployWebApp'
+  params: {
+    location: location
+    appServicePlanName: webApp.appServicePlanName
+    webAppName: webApp.webAppName
+    connectionString: SqlDb.outputs.sqlConnectionString
+  }
+  dependsOn: [
+    SqlDb
+  ]
 }
 
 output webAppUrl string = WebApp.outputs.webAppUrl
