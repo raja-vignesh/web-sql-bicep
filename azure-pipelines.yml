@@ -38,6 +38,7 @@ stages:
             configuration: $(buildConfiguration)
 
         - task: DotNetCoreCLI@2
+          displayName: publish
           inputs:
             command: 'publish'
             publishWebProjects: true
@@ -45,6 +46,7 @@ stages:
             arguments: '--output $(build.ArtifactStagingDirectory)'
         
         - task: PublishBuildArtifacts@1
+          displayName: 'publish artifacts'
           inputs:
             PathtoPublish: '$(Build.ArtifactStagingDirectory)'
             ArtifactName: 'webapp'
