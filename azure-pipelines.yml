@@ -25,7 +25,8 @@ stages:
       - job: buildjob
         displayName: 'build job'
         steps:
-
+        - checkout: self
+          fetchDepth: 0
         - task: Cache@2
           inputs:
             key: 'nuget | "$(Agent.OS)" | $(Build.SourcesDirectory)/**/*.csproj'
@@ -40,6 +41,7 @@ stages:
             projects: '**/*.csproj'
             feedsToUse: 'select'
 
+        
         - task: DotNetCoreCLI@2
           displayName: build
           inputs:
