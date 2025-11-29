@@ -36,7 +36,6 @@ stages:
         - task: DotNetCoreCLI@2
           displayName: 'restore'
           inputs:
-            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
             command: 'restore'
             projects: '**/*.csproj'
             feedsToUse: 'select'
@@ -44,7 +43,6 @@ stages:
         - task: DotNetCoreCLI@2
           displayName: build
           inputs:
-            azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
             command: 'build'
             projects: '**/*.csproj'
             configuration: $(buildConfiguration)
@@ -108,14 +106,39 @@ stages:
        - deployment: deployment
          displayName: 'deployment job'
          environment: 'staging'
+         variables:
+           webAppName: $[stageDependencies.build.buildjob.outputs['deployInfra.webAppName']]
+           webAppUrl: $[stageDependencies.build.buildjob.outputs['deployInfra.webAppUrl']]
+           sqlConnectionString: $[stageDependencies.build.buildjob.outputs['deployInfra.sqlConnectionString']]
+           sqlServerFqdn: $[stageDependencies.build.buildjob.outputs['deployInfra.sqlServerFqdn']]
+           sqlDatabaseName: $[stageDependencies.build.buildjob.outputs['deployInfra.sqlDatabaseName']]
+         
          strategy:
           runOnce:
             deploy:
                steps:
+                 - download: current
+                   artifact: webapp
+                   displayName: 'Download build artifacts'
+
+                 - task: AzurePowerShell@5
+                   displayName: 'Verify variables'
+                   inputs:
+                     azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
+                     ScriptType: 'InlineScript'
+                     Inline: |
+                       Write-Host "webAppName=$(webAppName)"
+                       Write-Host "webAppUrl=$(webAppUrl)"
+                       Write-Host "sqlConnectionString=$(sqlConnectionString)"
+                       Write-Host "sqlServerFqdn=$(sqlServerFqdn)"
+                       Write-Host "sqlDatabaseName=$(sqlDatabaseName)"
+                     azurePowerShellVersion: 'LatestVersion'
+
                  - task: AzureRmWebAppDeployment@5
+                   displayName: 'Deploy to Azure Web App'
                    inputs:
                       ConnectionType: 'AzureRM'
                       azureSubscription: 'Azure subscription 1(899369af-36bc-41f3-a689-fff1bfccb1c0)'
                       appType: 'webApp'
                       WebAppName: '$(webAppName)'
-                      package: '$(System.DefaultWorkingDirectory)/**/*.zip'
+                      package: '$(Pipeline.Workspace)/webapp/**/*.zip'
